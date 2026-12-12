@@ -1,5 +1,5 @@
 # ===== Stage 1: 의존성 설치 및 빌드 =====
-FROM node:20-slim AS builder
+FROM node:22-slim AS builder
 
 RUN apt-get update -y && apt-get install -y openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 
@@ -20,7 +20,7 @@ COPY . .
 RUN npm run build
 
 # ===== Stage 2: 실행 (standalone 미사용, next start 방식) =====
-FROM node:20-slim AS runner
+FROM node:22-slim AS runner
 
 RUN apt-get update -y && apt-get install -y openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 
