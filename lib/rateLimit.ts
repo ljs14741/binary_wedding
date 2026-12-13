@@ -9,6 +9,16 @@ import { headers } from "next/headers";
 type LimitConfig = { max: number; windowMs: number };
 
 const store = new Map<string, { count: number; resetAt: number }>();
+let lastSweepAt = 0;
+
+// 만료된 항목 정리 (1분에 한 번). 안 지우면 IP 수만큼 메모리 계속 늘어남
+function sweepExpired(now: number) {
+    if (now - lastSweepAt < 60_000) return;
+    lastSweepAt = now;
+    for (const [key, entry] of store) {
+        if (now >= entry.resetAt) store.delete(key);
+    }
+}
 
 /** 클라이언트 IP 추출 (Vercel/프록시 환경) */
 export async function getClientIp(): Promise<string> {
@@ -40,6 +50,7 @@ export async function checkRateLimit(
     const { max, windowMs } = configs[action] ?? { max: 10, windowMs: 60_000 };
     const key = `${action}:${ip}`;
     const now = Date.now();
+    sweepExpired(now);
     let entry = store.get(key);
 
     if (!entry || now >= entry.resetAt) {
