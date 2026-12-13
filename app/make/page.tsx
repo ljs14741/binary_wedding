@@ -964,16 +964,16 @@ export default function MakePage() {
                                 <span className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shadow-sm">🔒</span>
                                 <span className="flex-1">비밀번호 설정 <span className="text-xs font-normal text-slate-400 ml-2">(필수)</span></span>
                             </h3>
-                            <p className="text-sm text-slate-500 leading-relaxed mb-6">청첩장 내용을 <b className="text-slate-700">수정하거나 삭제할 때</b> 필요한 비밀번호입니다. 숫자 4~6자리로 입력해 주세요.</p>
+                            <p className="text-sm text-slate-500 leading-relaxed mb-6">청첩장 내용을 <b className="text-slate-700">수정하거나 삭제할 때</b> 필요한 비밀번호입니다. 6자리 이상으로 입력해 주세요.</p>
                             <div className="mb-8">
                                 <input
                                     name="password"
                                     type="password"
-                                    maxLength={6}
-                                    minLength={4}
-                                    placeholder="예: 1234"
+                                    maxLength={20}
+                                    minLength={6}
+                                    placeholder="6자리 이상"
                                     required
-                                    className="w-full max-w-[200px] mx-auto block px-5 py-4 rounded-2xl border border-slate-200 bg-slate-50 text-slate-800 text-center text-lg tracking-[0.4em] font-semibold placeholder:text-slate-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-100 outline-none transition-all"
+                                    className="w-full max-w-[280px] mx-auto block px-5 py-4 rounded-2xl border border-slate-200 bg-slate-50 text-slate-800 text-center text-lg tracking-[0.3em] font-semibold placeholder:text-slate-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-100 outline-none transition-all"
                                 />
                             </div>
                             <button

@@ -133,7 +133,7 @@ export default function CheckPage() {
                                     <input
                                         name="password"
                                         type="password"
-                                        placeholder="숫자 4~6자리"
+                                        placeholder="청첩장 비밀번호"
                                         required
                                         className="w-full pl-12 pr-6 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition-all outline-none text-slate-800 font-medium tracking-widest"
                                     />

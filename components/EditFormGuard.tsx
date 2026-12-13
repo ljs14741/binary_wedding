@@ -58,7 +58,7 @@ export default function EditFormGuard({ initialData }: { initialData: any }) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleVerify()}
-                    placeholder="숫자 4~6자리"
+                    placeholder="청첩장 비밀번호"
                     className="w-full px-6 py-5 rounded-2xl border border-slate-200 bg-slate-50 text-center text-2xl tracking-[0.5em] focus:ring-2 focus:ring-blue-100 focus:bg-white outline-none transition-all font-bold placeholder:tracking-normal placeholder:text-sm placeholder:font-medium"
                 />
                 {error && <p className="text-rose-500 text-sm font-bold animate-pulse">{error}</p>}

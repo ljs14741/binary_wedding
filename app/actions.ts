@@ -5,6 +5,7 @@ import { uploadFile, deleteInvitationUploads } from "@/lib/upload";
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { getClientIp, checkRateLimit } from "@/lib/rateLimit";
+import { getLockRemainingMs, recordInvitationFail, clearInvitationFails, lockMessage } from "@/lib/invitationLock";
 import { mkdir, rename, rm } from "fs/promises";
 import { basename, join } from "path";
 import { isValidTemplateId, DEFAULT_TEMPLATE_ID } from "@/components/templates/meta";
@@ -191,9 +192,20 @@ export async function getMyInvitations(formData: FormData) {
     }
 
     const matchedInvitations = [];
+    const unmatchedIds: number[] = [];
+    let lockedRemainingMs = 0;
     for (const invitation of candidates) {
+        // 잠긴 청첩장은 비밀번호 비교 자체를 안 함
+        const remaining = getLockRemainingMs(invitation.id);
+        if (remaining > 0) {
+            lockedRemainingMs = Math.max(lockedRemainingMs, remaining);
+            continue;
+        }
         const isMatch = await bcrypt.compare(inputPassword, invitation.password);
-        if (isMatch) {
+        if (!isMatch) {
+            unmatchedIds.push(invitation.id);
+        } else {
+            clearInvitationFails(invitation.id);
             // 비밀번호 해시는 브라우저로 보내지 않음
             const { password: _pw, ...rest } = invitation;
             matchedInvitations.push({
@@ -205,6 +217,11 @@ export async function getMyInvitations(formData: FormData) {
     }
 
     if (matchedInvitations.length === 0) {
+        // 하나도 못 맞히면 후보 청첩장마다 실패 1번
+        for (const id of unmatchedIds) {
+            if (recordInvitationFail(id)) lockedRemainingMs = Math.max(lockedRemainingMs, getLockRemainingMs(id));
+        }
+        if (lockedRemainingMs > 0) return { success: false, message: lockMessage(lockedRemainingMs) };
         return { success: false, message: "비밀번호가 일치하지 않습니다." };
     }
 
@@ -252,8 +269,9 @@ export async function createInvitation(formData: FormData) {
 
     // 2. 비밀번호 암호화
     const rawPassword = formData.get("password") as string;
-    if (!rawPassword || rawPassword.length < 4 || rawPassword.length > 6) {
-        throw new Error("비밀번호는 4~6자리로 입력해 주세요.");
+    // 새 청첩장만 6자 이상 (기존 4~5자 청첩장은 확인할 때 길이 안 봄)
+    if (!rawPassword || rawPassword.length < 6 || rawPassword.length > 20) {
+        throw new Error("비밀번호는 6~20자리로 입력해 주세요.");
     }
     const hashedPassword = await bcrypt.hash(rawPassword, 10);
 
@@ -405,7 +423,7 @@ export async function getInvitationById(id: string) {
     return rest;
 }
 
-// 청첩장 비밀번호를 서버에서 확인 (수정·삭제 전에 꼭 거침). 브루트포스 막으려고 IP 당 횟수 제한
+// 청첩장 비밀번호를 서버에서 확인 (수정·삭제 전에 꼭 거침). 브루트포스 막으려고 IP 당 횟수 제한 + 청첩장별 10번 실패 시 30분 잠금
 async function checkInvitationPassword(
     where: { id: number } | { url_id: string },
     password: string,
@@ -416,7 +434,13 @@ async function checkInvitationPassword(
     if (!password) return { ok: false, message: "비밀번호를 입력해 주세요." };
     const invitation = await prisma.invitations.findUnique({ where });
     if (!invitation) return { ok: false, message: "청첩장을 찾을 수 없습니다." };
-    if (!(await bcrypt.compare(password, invitation.password))) return { ok: false, message: "비밀번호가 일치하지 않습니다." };
+    const remaining = getLockRemainingMs(invitation.id);
+    if (remaining > 0) return { ok: false, message: lockMessage(remaining) };
+    if (!(await bcrypt.compare(password, invitation.password))) {
+        if (recordInvitationFail(invitation.id)) return { ok: false, message: lockMessage(getLockRemainingMs(invitation.id)) };
+        return { ok: false, message: "비밀번호가 일치하지 않습니다." };
+    }
+    clearInvitationFails(invitation.id);
     return { ok: true, invitation };
 }
 
