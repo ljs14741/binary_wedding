@@ -10,7 +10,7 @@ import {
     type AdminInvitationItem,
     type AdminListSort,
     type AdminListStatus,
-} from "@/app/actions-admin";
+} from "@/app/actions/admin";
 import { adminLogout } from "@/lib/admin-auth";
 import AdminDonations from "./AdminDonations";
 import { getTemplateMeta } from "@/components/templates/meta";

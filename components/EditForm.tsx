@@ -1,6 +1,6 @@
 "use client";
 
-import { updateInvitation } from "@/app/actions";
+import { updateInvitation } from "@/app/actions/invitation";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useState, useEffect, useRef, useMemo } from "react";
 import {

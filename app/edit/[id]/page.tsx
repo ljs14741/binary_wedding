@@ -1,5 +1,5 @@
 // app/edit/[id]/page.tsx
-import { getInvitationById } from "@/app/actions";
+import { getInvitationById } from "@/app/actions/invitation";
 import { notFound } from "next/navigation";
 import EditFormGuard from "@/components/EditFormGuard";
 import SiteHeader from "@/components/SiteHeader";

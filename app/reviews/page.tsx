@@ -22,8 +22,8 @@ import {
     createReview,
     updateReview,
     deleteReview,
-} from "@/app/actions";
-import { isReviewAdmin, saveReviewReply } from "@/app/actions-admin";
+} from "@/app/actions/review";
+import { isReviewAdmin, saveReviewReply } from "@/app/actions/admin";
 
 interface Review {
     id: number;

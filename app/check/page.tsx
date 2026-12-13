@@ -1,6 +1,6 @@
 "use client";
 
-import { getMyInvitations, deleteInvitation } from "@/app/actions";
+import { getMyInvitations, deleteInvitation } from "@/app/actions/invitation";
 import { useState, useCallback } from "react";
 import { useToast } from "@/components/ui/ToastProvider";
 import Link from "next/link";

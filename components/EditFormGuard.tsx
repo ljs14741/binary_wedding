@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import EditForm from "./EditForm";
-import { verifyInvitationPassword } from "@/app/actions";
+import { verifyInvitationPassword } from "@/app/actions/invitation";
 import { Lock, ChevronRight, ShieldCheck } from "lucide-react";
 
 export default function EditFormGuard({ initialData }: { initialData: any }) {

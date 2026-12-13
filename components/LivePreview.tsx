@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { Eye, X, MousePointerClick, PencilLine } from "lucide-react";
-import { getPreviewCoords } from "@/app/actions";
+import { getPreviewCoords } from "@/app/actions/invitation";
 import {
     buildPreviewPayload, previewTargetOf, formTargetSelectors, PREVIEW_SECTION_LABEL,
     type PreviewImages, type PreviewMessage, type PreviewSection, type PreviewTarget,

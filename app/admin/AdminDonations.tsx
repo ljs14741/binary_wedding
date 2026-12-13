@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Coffee, Trash2 } from "lucide-react";
-import { getAdminDonations, createDonation, deleteDonation, type AdminDonation } from "@/app/actions-donations";
+import { getAdminDonations, createDonation, deleteDonation, type AdminDonation } from "@/app/actions/donations";
 import { maskDonorName } from "@/lib/donations";
 
 /** 오늘 날짜 YYYY-MM-DD (로컬 기준) */

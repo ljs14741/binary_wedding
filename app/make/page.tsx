@@ -1,6 +1,6 @@
 "use client";
 
-import { createInvitation } from "@/app/actions";
+import { createInvitation } from "@/app/actions/invitation";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { Upload, Calendar, MapPin, Heart, Car, MessageCircle, CreditCard, User, Users, ChevronRight, AlertCircle, Image as ImageIcon, X, ChevronLeft, Share2, Trash2 } from "lucide-react";

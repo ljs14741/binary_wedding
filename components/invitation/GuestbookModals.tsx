@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useBlockedText } from "./PreviewMode";
 import { X, MessageSquare } from "lucide-react";
-import { createGuestbookEntry, updateGuestbookEntry, deleteGuestbookEntry } from "@/app/actions";
+import { createGuestbookEntry, updateGuestbookEntry, deleteGuestbookEntry } from "@/app/actions/guestbook";
 import type { GuestbookEntry } from "./types";
 
 type Toast = (m: string) => Promise<void>;

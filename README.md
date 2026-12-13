@@ -27,9 +27,9 @@ master 에 push → Jenkins `binaryworld-wedding` 잡이 Dockerfile 로 이미�
 | 청첩장 공개 화면 | `/{cardId}` | `app/[cardId]/` · 디자인 `components/templates/` (등록은 `meta.ts`) · 공통 조각 `components/invitation/` |
 | 샘플·미리보기 | `/sample/{n}` `/preview` | `app/sample/` · `app/preview/` |
 | 이용 후기 | `/reviews` | `app/reviews/page.tsx` |
-| 서버 액션 (청첩장·방명록·후기) | - | `app/actions.ts` |
-| 후원 | - | `app/actions-donations.ts` · `lib/donations.ts` · `components/DonorWall.tsx` |
-| 관리자 | `/admin` | `app/admin/` · `app/actions-admin.ts` · `lib/admin-auth.ts` |
+| 서버 액션 (청첩장·방명록·후기) | - | `app/actions/invitation.ts` · `guestbook.ts` · `review.ts` |
+| 후원 | - | `app/actions/donations.ts` · `lib/donations.ts` · `components/DonorWall.tsx` |
+| 관리자 | `/admin` | `app/admin/` · `app/actions/admin.ts` · `lib/admin-auth.ts` |
 | 사진·음악 올리기 | `/api/uploads/image` `/audio` | `app/api/uploads/` · `lib/upload.ts`·`image.ts` |
 | 지난 청첩장 지우기 | `/api/cron/expire-invitations` | `app/api/cron/` (`CRON_SECRET` 필요) |
 | 임시 업로드 정리 | - | `instrumentation.ts` (서버 켜질 때 + 6시간마다) · `lib/cleanupTemp.ts` |

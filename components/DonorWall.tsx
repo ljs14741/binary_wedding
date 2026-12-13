@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Heart } from "lucide-react";
-import { getPublicDonations } from "@/app/actions-donations";
+import { getPublicDonations } from "@/app/actions/donations";
 import type { PublicDonation } from "@/lib/donations";
 
 const COLLAPSED_COUNT = 3;
