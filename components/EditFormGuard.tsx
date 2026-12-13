@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import EditForm from "./EditForm";
-import bcrypt from "bcryptjs";
+import { verifyInvitationPassword } from "@/app/actions";
 import { Lock, ChevronRight, ShieldCheck } from "lucide-react";
 
 export default function EditFormGuard({ initialData }: { initialData: any }) {
@@ -18,13 +18,13 @@ export default function EditFormGuard({ initialData }: { initialData: any }) {
         setError("");
 
         try {
-            // DB의 해시된 암호와 입력한 암호 비교
-            const isMatch = await bcrypt.compare(password, initialData.hashedPassword);
+            // 비밀번호는 서버에서 확인 (해시를 브라우저로 보내지 않음)
+            const res = await verifyInvitationPassword(initialData.url_id, password);
 
-            if (isMatch) {
+            if (res.success) {
                 setIsAuthenticated(true);
             } else {
-                setError("비밀번호가 일치하지 않습니다.");
+                setError(res.message || "비밀번호가 일치하지 않습니다.");
                 setPassword("");
             }
         } catch (err) {
@@ -36,7 +36,8 @@ export default function EditFormGuard({ initialData }: { initialData: any }) {
 
     // 인증 성공 시에만 실제 수정 폼을 보여줌
     if (isAuthenticated) {
-        return <EditForm initialData={initialData} />;
+        // 저장할 때 서버가 다시 확인하도록 입력한 비밀번호를 넘김
+        return <EditForm initialData={initialData} authPassword={password} />;
     }
 
     // 인증 전에는 비밀번호 입력창만 노출 (개인정보 보호)

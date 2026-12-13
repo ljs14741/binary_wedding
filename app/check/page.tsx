@@ -26,6 +26,8 @@ export default function CheckPage() {
     const [result, setResult] = useState<Invitation[] | null>(null);
     const [error, setError] = useState("");
     const [phone, setPhone] = useState("");
+    // 조회 때 쓴 비밀번호. 삭제할 때 서버가 다시 확인함
+    const [authPassword, setAuthPassword] = useState("");
 
     const handlePhoneChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
         const raw = e.target.value.replace(/[^0-9]/g, "");
@@ -46,6 +48,7 @@ export default function CheckPage() {
         const response = await getMyInvitations(formData);
 
         if (response.success && response.data) {
+            setAuthPassword((formData.get("password") as string) ?? "");
             setResult(response.data as Invitation[]);
         } else {
             setError(typeof response.message === 'string' ? response.message : "조회에 실패했습니다.");
@@ -58,7 +61,7 @@ export default function CheckPage() {
         const ok = await confirm("정말로 이 청첩장을 삭제하시겠습니까?\n삭제된 데이터는 복구할 수 없습니다.", { confirmText: "삭제" });
         if (!ok) return;
         try {
-            const res = await deleteInvitation(id);
+            const res = await deleteInvitation(id, authPassword);
             if (res.success) {
                 await toast("성공적으로 삭제되었습니다.");
                 setResult((prev) => prev ? prev.filter(item => item.id !== id) : null);

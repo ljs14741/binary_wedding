@@ -194,10 +194,12 @@ export async function getMyInvitations(formData: FormData) {
     for (const invitation of candidates) {
         const isMatch = await bcrypt.compare(inputPassword, invitation.password);
         if (isMatch) {
+            // 비밀번호 해시는 브라우저로 보내지 않음
+            const { password: _pw, ...rest } = invitation;
             matchedInvitations.push({
-                ...invitation,
-                location_lat: invitation.location_lat ? Number(invitation.location_lat) : 0,
-                location_lng: invitation.location_lng ? Number(invitation.location_lng) : 0,
+                ...rest,
+                location_lat: rest.location_lat ? Number(rest.location_lat) : 0,
+                location_lng: rest.location_lng ? Number(rest.location_lng) : 0,
             });
         }
     }
@@ -397,20 +399,42 @@ export async function getInvitationById(id: string) {
             invitation_interviews: true,
         }
     });
-    return invitation;
+    if (!invitation) return null;
+    // 서버 액션이라 누구나 부를 수 있음 → 비밀번호 해시는 빼고 돌려줌
+    const { password: _pw, ...rest } = invitation;
+    return rest;
+}
+
+// 청첩장 비밀번호를 서버에서 확인 (수정·삭제 전에 꼭 거침). 브루트포스 막으려고 IP 당 횟수 제한
+async function checkInvitationPassword(
+    where: { id: number } | { url_id: string },
+    password: string,
+): Promise<{ ok: true; invitation: NonNullable<Awaited<ReturnType<typeof prisma.invitations.findUnique>>> } | { ok: false; message: string }> {
+    const ip = await getClientIp();
+    const { limited, message: limitMsg } = await checkRateLimit("verifyPassword", ip);
+    if (limited) return { ok: false, message: limitMsg ?? "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요." };
+    if (!password) return { ok: false, message: "비밀번호를 입력해 주세요." };
+    const invitation = await prisma.invitations.findUnique({ where });
+    if (!invitation) return { ok: false, message: "청첩장을 찾을 수 없습니다." };
+    if (!(await bcrypt.compare(password, invitation.password))) return { ok: false, message: "비밀번호가 일치하지 않습니다." };
+    return { ok: true, invitation };
+}
+
+// 수정 화면 들어가기 전 비밀번호 확인
+export async function verifyInvitationPassword(url_id: string, password: string) {
+    const r = await checkInvitationPassword({ url_id }, password);
+    return r.ok ? { success: true } : { success: false, message: r.message };
 }
 
 // ----------------------------------------------------------------------
-// 4. 청첩장 삭제 (Delete) - DB + 업로드 폴더 삭제
+// 4. 청첩장 삭제 (Delete) - DB + 업로드 폴더 삭제. 비밀번호 맞아야만 지움
 // ----------------------------------------------------------------------
-export async function deleteInvitation(id: number) {
-    const invitation = await prisma.invitations.findUnique({ where: { id } });
-    if (!invitation) {
-        return { success: false, message: "청첩장을 찾을 수 없습니다." };
-    }
+export async function deleteInvitation(id: number, password: string) {
+    const r = await checkInvitationPassword({ id }, password);
+    if (!r.ok) return { success: false, message: r.message };
     await prisma.invitations.delete({ where: { id } });
-    if (invitation.url_id) {
-        await deleteInvitationUploads(invitation.url_id);
+    if (r.invitation.url_id) {
+        await deleteInvitationUploads(r.invitation.url_id);
     }
     return { success: true };
 }
@@ -421,9 +445,10 @@ export async function deleteInvitation(id: number) {
 export async function updateInvitation(formData: FormData) {
     const url_id = formData.get("url_id") as string;
 
-    // 1. 기존 데이터 확인
-    const existing = await prisma.invitations.findUnique({ where: { url_id } });
-    if (!existing) throw new Error("청첩장을 찾을 수 없습니다.");
+    // 1. 기존 데이터 확인 + 비밀번호 서버에서 확인 (화면 확인만 믿지 않음)
+    const auth = await checkInvitationPassword({ url_id }, (formData.get("_auth_password") as string) ?? "");
+    if (!auth.ok) throw new Error(auth.message);
+    const existing = auth.invitation;
     validateBgm(formData, url_id);
     validateProfilePhotos(formData, url_id);
 

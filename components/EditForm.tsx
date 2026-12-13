@@ -31,9 +31,10 @@ const EDIT_SECTIONS = [
 
 interface EditFormProps {
     initialData: any;
+    authPassword: string;
 }
 
-export default function EditForm({ initialData }: EditFormProps) {
+export default function EditForm({ initialData, authPassword }: EditFormProps) {
     const { toast } = useToast();
     const [loading, setLoading] = useState(false);
     const [templateType, setTemplateType] = useState<string>(initialData.template_type);
@@ -359,6 +360,8 @@ export default function EditForm({ initialData }: EditFormProps) {
         <FormSectionNav sections={EDIT_SECTIONS}/>
         <form ref={formRef} action={updateInvitation} className="space-y-10" onSubmit={handleSubmit}>
             <input type="hidden" name="url_id" value={initialData.url_id} />
+            {/* 서버가 저장 전에 비밀번호를 다시 확인함 */}
+            <input type="hidden" name="_auth_password" value={authPassword} />
             <Script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" strategy="afterInteractive" />
 
             {/* 디자인 선택 */}
