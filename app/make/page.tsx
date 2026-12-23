@@ -1118,6 +1118,7 @@ function AccountGroup({ label, bankName, accountNum, defaultBank, defaultNum }: 
                 <input name={bankName} defaultValue={defaultBank} placeholder="은행명" className="col-span-1 px-4 py-3 rounded-xl border border-slate-200 focus:border-slate-800 focus:ring-1 focus:ring-slate-800 outline-none bg-white text-sm text-center font-medium text-slate-800 placeholder:text-slate-400" />
                 <input name={accountNum} defaultValue={defaultNum} placeholder="계좌번호 (-포함)" className="col-span-2 px-4 py-3 rounded-xl border border-slate-200 focus:border-slate-800 focus:ring-1 focus:ring-slate-800 outline-none bg-white text-sm font-medium text-slate-800 placeholder:text-slate-400" />
             </div>
+            <p className="text-[11px] text-slate-400 ml-1">입력한 그대로 청첩장에 보여요. <span className="whitespace-nowrap">예: 123-456-7890</span></p>
         </div>
     );
 }
