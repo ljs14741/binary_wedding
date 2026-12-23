@@ -3,6 +3,7 @@ import { DEFAULT_TEMPLATE_ID } from "@/components/templates/meta";
 import { normalizeParentMark } from "@/lib/parentMark";
 import { getSampleData } from "@/lib/sampleData";
 import { parseHeroText, serializeHeroText } from "@/lib/heroText";
+import { parseKst } from "@/lib/kst";
 
 /**
  * 만들기·수정 실시간 미리보기 공용 (폼 → 청첩장 데이터, 입력 칸 → 청첩장 위치)
@@ -135,7 +136,7 @@ export function buildPreviewPayload(
     const brideMother = text("bride_mother");
 
     const dateStr = text("wedding_date");
-    const parsed = dateStr ? new Date(dateStr) : null;
+    const parsed = dateStr ? parseKst(dateStr) : null;
     const date = parsed && !Number.isNaN(parsed.getTime()) ? parsed : sample.date;
 
     // 계좌: 은행명 있을 때만 (서버와 같음)

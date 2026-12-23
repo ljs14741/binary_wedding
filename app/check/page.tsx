@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Search, Lock, User, Phone, ExternalLink, Edit, Trash2, Heart, Calendar, MapPin } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import { KST } from "@/lib/kst";
 
 // DB에서 받아올 데이터 타입 정의
 interface Invitation {
@@ -174,7 +175,7 @@ export default function CheckPage() {
                                             </h4>
                                             <div className="flex items-center gap-1 text-sm text-slate-400 mt-2 font-medium">
                                                 <Calendar size={14} />
-                                                {new Date(item.wedding_date).toLocaleString()}
+                                                {new Date(item.wedding_date).toLocaleString("ko-KR", { dateStyle: "long", timeStyle: "short", timeZone: KST })}
                                             </div>
                                         </div>
                                         <span className="bg-green-50 text-green-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wide border border-green-100">

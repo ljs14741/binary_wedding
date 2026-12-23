@@ -1,3 +1,5 @@
+import { KST } from "@/lib/kst";
+
 export function formatWeddingDateKo(input: Date | string | null | undefined): string {
     if (!input) return "";
     const d = new Date(input);
@@ -7,6 +9,7 @@ export function formatWeddingDateKo(input: Date | string | null | undefined): st
         month: "long",
         day: "numeric",
         weekday: "long",
+        timeZone: KST,
     });
 }
 

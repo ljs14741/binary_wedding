@@ -12,6 +12,7 @@ import { isValidTemplateId, DEFAULT_TEMPLATE_ID } from "@/components/templates/m
 import { BGM_NONE, bgmFormError } from "@/lib/bgm";
 import { normalizeParentMark } from "@/lib/parentMark";
 import { serializeHeroText } from "@/lib/heroText";
+import { parseKst } from "@/lib/kst";
 
 /** 클래식 메인 사진 위 글자색 (위·아래). 둘 다 흰색이면 null */
 function readHeroTextColor(formData: FormData): string | null {
@@ -356,7 +357,7 @@ export async function createInvitation(formData: FormData) {
                 groom_name, groom_contact, groom_order, groom_father, groom_father_contact, groom_mother, groom_mother_contact,
                 bride_name, bride_contact, bride_order, bride_father, bride_father_contact, bride_mother, bride_mother_contact,
 
-                wedding_date: new Date(wedding_date_str),
+                wedding_date: parseKst(wedding_date_str),
                 location_name, location_detail, location_address,
                 location_lat: coords?.lat ?? null,
                 location_lng: coords?.lng ?? null,
@@ -582,7 +583,7 @@ export async function updateInvitation(formData: FormData) {
             groom_name, groom_contact, groom_order, groom_father, groom_father_contact, groom_mother, groom_mother_contact,
             bride_name, bride_contact, bride_order, bride_father, bride_father_contact, bride_mother, bride_mother_contact,
 
-            wedding_date: new Date(wedding_date_str),
+            wedding_date: parseKst(wedding_date_str),
             location_name, location_detail, location_address,
             location_lat: coords?.lat ?? existing.location_lat,
             location_lng: coords?.lng ?? existing.location_lng,

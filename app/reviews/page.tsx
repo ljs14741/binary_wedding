@@ -24,6 +24,7 @@ import {
     deleteReview,
 } from "@/app/actions/review";
 import { isReviewAdmin, saveReviewReply } from "@/app/actions/admin";
+import { KST } from "@/lib/kst";
 
 interface Review {
     id: number;
@@ -205,6 +206,7 @@ export default function ReviewsPage() {
                                                         year: "numeric",
                                                         month: "long",
                                                         day: "numeric",
+                                                        timeZone: KST,
                                                     })}
                                                 </time>
                                                 <ReviewReply review={item} isAdmin={isAdmin} onSaved={applyReply} toast={toast}/>

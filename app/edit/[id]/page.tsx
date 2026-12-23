@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import EditFormGuard from "@/components/EditFormGuard";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import { toKstInputValue } from "@/lib/kst";
 
 interface PageProps {
     params: Promise<{ id: string }>;
@@ -14,13 +15,6 @@ export default async function EditPage({ params }: PageProps) {
     const data = await getInvitationById(id);
 
     if (!data) return notFound();
-
-    // 날짜 포맷팅 (input type="datetime-local" 호환용)
-    const formatDate = (date: Date) => {
-        return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
-            .toISOString()
-            .slice(0, 16);
-    };
 
     // 클라이언트로 보낼 데이터 정리
     const initialData = {
@@ -44,7 +38,7 @@ export default async function EditPage({ params }: PageProps) {
         bride_mother: data.bride_mother || "",
         bride_mother_contact: data.bride_mother_contact || "",
 
-        wedding_date: formatDate(data.wedding_date),
+        wedding_date: toKstInputValue(data.wedding_date),
         location_name: data.location_name,
         location_detail: data.location_detail || "",
         location_address: data.location_address,

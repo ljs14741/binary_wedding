@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useBlockedText } from "@/components/invitation/PreviewMode";
+import { KST, kstParts } from "@/lib/kst";
 
 interface ReminderSectionProps {
   groomName: string;
@@ -16,17 +17,15 @@ interface ReminderSectionProps {
 }
 
 function formatDateForSms(d: Date): string {
-  const month = d.getMonth() + 1;
-  const day = d.getDate();
+  const { month, day, weekday, hour, minute } = kstParts(d);
   const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
-  const weekday = weekdays[d.getDay()];
-  const hour = d.getHours();
-  return `${month}월 ${day}일(${weekday}) ${hour}시`;
+  const minuteText = minute ? ` ${minute}분` : "";
+  return `${month + 1}월 ${day}일(${weekdays[weekday]}) ${hour}시${minuteText}`;
 }
 
+/** 세계 표준시로 적어야 해외 휴대폰 캘린더에도 같은 순간으로 들어감 */
 function formatDateForIcs(d: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+  return `${d.toISOString().slice(0, 19).replace(/[-:]/g, "")}Z`;
 }
 
 /** ICS 라인 폴딩 (RFC 5545: 75 octet 권장) — 한글 등 UTF-8 고려해 여유 있게 70자 단위 */
@@ -77,6 +76,7 @@ export default function ReminderSection({
     const desc = `예식 시간: ${date.toLocaleString("ko-KR", {
       dateStyle: "long",
       timeStyle: "short",
+      timeZone: KST,
     })} / 상세위치: ${detail} / 청첩장: ${invitationUrl}`;
   
     // 1. 필수 표준 데이터 생성 (iOS 인식률 향상 핵심)

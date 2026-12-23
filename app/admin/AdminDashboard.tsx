@@ -325,12 +325,12 @@ export default function AdminDashboard() {
                                                     </td>
                                                     <td className="py-3 px-4 text-slate-400 text-xs">
                                                         {item.created_at
-                                                            ? new Date(item.created_at).toLocaleDateString("ko-KR")
+                                                            ? new Date(item.created_at).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })
                                                             : "-"}
                                                     </td>
                                                     <td className="py-3 px-4 text-slate-400 text-xs hidden sm:table-cell">
                                                         {item.updated_at
-                                                            ? new Date(item.updated_at).toLocaleDateString("ko-KR")
+                                                            ? new Date(item.updated_at).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })
                                                             : "-"}
                                                     </td>
                                                     <td className="py-3 px-2">

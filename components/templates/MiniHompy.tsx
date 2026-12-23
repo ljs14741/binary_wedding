@@ -45,7 +45,7 @@ function fakeCounter(seed: string, day: number) {
 }
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
-const ymd = (d: Date) => `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}`;
+const ymd = ({ year, month, day }: { year: number; month: number; day: number }) => `${year}.${pad2(month + 1)}.${pad2(day)}`;
 
 /** 웨딩홈피 템플릿 — 2000년대 미니홈피 감성 */
 export default function MiniHompy({ data, isSample = false, previewFocus }: TemplateProps) {
@@ -293,7 +293,7 @@ function HomeTab({ data, wd, timeLeft, isPlaying, mainIdx, onGo }: { data: Templ
                 <Box>
                     <p className="text-[10px] text-[#7a98b0] tracking-wider">WEDDING DAY</p>
                     <p className="font-[family-name:var(--font-gaegu)] text-[26px] text-[#1f3d55] leading-tight">{dday > 0 ? `D-${dday}` : "D-DAY"}</p>
-                    <p className="text-[10px] text-[#666]">{ymd(wd.date)} ({wd.weekdayShortEn})</p>
+                    <p className="text-[10px] text-[#666]">{ymd(wd)} ({wd.weekdayShortEn})</p>
                 </Box>
                 <Box>
                     <p className="text-[10px] text-[#7a98b0] tracking-wider">COUNTDOWN</p>
@@ -439,7 +439,7 @@ function DiaryTab({ data, wd }: { data: TemplateProps["data"]; wd: WD }) {
     return (
         <div className="space-y-4">
             <SectionTitle sub="DIARY">다이어리</SectionTitle>
-            <DiaryEntry date={ymd(wd.date)} title="💌 초대합니다" weather="💒">
+            <DiaryEntry date={ymd(wd)} title="💌 초대합니다" weather="💒">
                 {data.message || "저희 두 사람의 새로운 시작을 함께 축복해 주세요."}
             </DiaryEntry>
             {data.interviews.map((iv, i) => (

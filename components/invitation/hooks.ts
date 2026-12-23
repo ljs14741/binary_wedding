@@ -1,24 +1,23 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { KST, kstParts } from "@/lib/kst";
 
 /** 예식일 파생값 (연/월/일, 영문 요일·시간, 달력 그리기용 값) */
 export function useWeddingDate(date: Date | string) {
     return useMemo(() => {
         const d = new Date(date);
-        const year = d.getFullYear();
-        const month = d.getMonth();
-        const day = d.getDate();
+        const { year, month, day } = kstParts(d);
         return {
             date: d,
             year,
             month,
             day,
-            weekdayShortEn: d.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase(),
-            weekdayLongEn: d.toLocaleDateString("en-US", { weekday: "long" }),
-            timeEn: d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase(),
-            firstDayOfMonth: new Date(year, month, 1).getDay(),
-            daysInMonth: new Date(year, month + 1, 0).getDate(),
+            weekdayShortEn: d.toLocaleDateString("en-US", { weekday: "short", timeZone: KST }).toUpperCase(),
+            weekdayLongEn: d.toLocaleDateString("en-US", { weekday: "long", timeZone: KST }),
+            timeEn: d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: KST }).toUpperCase(),
+            firstDayOfMonth: new Date(Date.UTC(year, month, 1)).getUTCDay(),
+            daysInMonth: new Date(Date.UTC(year, month + 1, 0)).getUTCDate(),
         };
     }, [date]);
 }

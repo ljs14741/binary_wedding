@@ -1,17 +1,17 @@
 import type { InvitationData } from "@/components/invitation/types";
 import { DEFAULT_BGM_SRC } from "@/lib/bgm";
+import { kstParts, parseKst } from "@/lib/kst";
 
 /** 샘플 예식일: 올해(또는 내년) 12월 마지막 일요일 12:30 */
 function getLastSundayOfDecember() {
     const now = new Date();
+    const { year: currentYear } = kstParts(now);
     const build = (year: number) => {
-        const dec31 = new Date(year, 11, 31);
-        const d = new Date(year, 11, 31 - dec31.getDay());
-        d.setHours(12, 30, 0, 0);
-        return d;
+        const lastDay = new Date(Date.UTC(year, 11, 31));
+        return parseKst(`${year}-12-${31 - lastDay.getUTCDay()}T12:30`);
     };
-    const thisYear = build(now.getFullYear());
-    return thisYear < now ? build(now.getFullYear() + 1) : thisYear;
+    const thisYear = build(currentYear);
+    return thisYear < now ? build(currentYear + 1) : thisYear;
 }
 
 /** 샘플 페이지 공통 데이터. 템플릿마다 같은 데이터를 다른 디자인으로 보여준다 */
